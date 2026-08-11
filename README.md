@@ -17,35 +17,66 @@ Trained and evaluated on the [Blood Cell Images](https://www.kaggle.com/datasets
 
 Nano JEPA learns visual representations by predicting masked patch embeddings in latent space — without pixel-level reconstruction.
 
-```text
-                    ┌─────────────────────┐
-                    │   Input Image (x)   │
-                    └────────┬────────────┘
-                             │
-              ┌──────────────┴──────────────┐
-              ▼                             ▼
-     ┌────────────────┐           ┌────────────────┐
-     │  Patch Embed   │           │ Target Patch   │
-     │  + Pos Embed   │           │ Embed + Pos    │
-     └───────┬────────┘           └───────┬────────┘
-             │                            │
-        Random Mask                  No masking
-        (75% masked)                     │
-             │                            ▼
-             ▼                   ┌────────────────┐
-     ┌────────────────┐          │ Target Encoder │ ← EMA updated
-     │Context Encoder │          │  (frozen)      │    (no gradients)
-     │(visible only)  │          └───────┬────────┘
-     └───────┬────────┘                  │
-             │                           │
-             ▼                           ▼
-     ┌────────────────┐          ┌──────────────┐
-     │   Predictor    │ ──loss──▶│ Target feats │
-     │  (full seq)    │          │ (masked pos) │
-     └────────────────┘          └──────────────┘
+```mermaid
+flowchart TD
+    Input["📷 Input Image (x)"]
+    
+    subgraph ContextPath["Context Path - Visible Patches"]
+        PatchEmbed["Patch Embed + Pos Embed"]
+        Mask["🎲 Random Mask (75% masked)"]
+        ContextEnc["🔵 Context Encoder<br/>(visible patches only)"]
+        Predictor["🟢 Predictor<br/>(full sequence)"]
+    end
+    
+    subgraph TargetPath["Target Path - All Patches"]
+        TargetEmbed["Target Patch Embed + Pos"]
+        TargetEnc["🟠 Target Encoder<br/>(frozen, EMA updated)"]
+        TargetFeats["Target Features<br/>(masked positions)"]
+    end
+    
+    Input --> PatchEmbed
+    PatchEmbed --> Mask
+    Mask --> ContextEnc
+    ContextEnc --> Predictor
+    
+    Input --> TargetEmbed
+    TargetEmbed --> TargetEnc
+    TargetEnc --> TargetFeats
+    
+    Predictor -- "JEPA Loss" --> TargetFeats
+    
+    style ContextPath fill:#e3f2fd,stroke:#1976d2
+    style TargetPath fill:#fff3e0,stroke:#f57c00
+    style ContextEnc fill:#bbdefb,stroke:#1976d2
+    style Predictor fill:#c8e6c9,stroke:#388e3c
+    style TargetEnc fill:#ffe0b2,stroke:#f57c00
+    style TargetFeats fill:#ffe0b2,stroke:#f57c00
 ```
 
 **Key idea**: The context encoder sees only the visible (unmasked) patches. The predictor reconstructs the *latent representations* of masked patches, supervised by the EMA target encoder's output. This forces the model to learn semantically meaningful features without relying on pixel-level details.
+
+---
+
+## Repository Structure
+
+```text
+nano-jepa/
+├── config.py          # Dataclass-based configuration and CLI argument parser
+├── model.py           # NanoJEPA model, Transformer blocks, EMA target, JEPA loss
+├── data.py            # ImageFolder dataset, synthetic benchmarking dataset, DataLoaders
+├── train.py           # Training loop, DDP, MFU logging, checkpointing, t-SNE export
+├── tests/             # Unit tests (pytest)
+│   ├── test_model.py
+│   ├── test_config.py
+│   └── test_data.py
+├── examples/          # Example notebooks and scripts
+│   └── notebooks/
+│       └── getting_started.ipynb
+├── requirements.txt   # Python dependencies
+├── CONTRIBUTING.md    # Contribution guidelines
+├── LICENSE            # MIT License
+└── README.md
+```
 
 ---
 

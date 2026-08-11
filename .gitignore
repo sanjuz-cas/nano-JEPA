@@ -1,2 +1,1 @@
-# No changes needed - only README.md was modified, which is a source file
-# Source files like .md should not be ignored unless generated or sensitive
+Nothing needs to be added to the .gitignore file since only a README.md file was modified and no build artifacts, dependencies, or temporary files were detected in the changes.
