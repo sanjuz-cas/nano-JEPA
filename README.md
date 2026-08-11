@@ -18,18 +18,20 @@ Trained and evaluated on the [Blood Cell Images](https://www.kaggle.com/datasets
 Nano JEPA learns visual representations by predicting masked patch embeddings in latent space — without pixel-level reconstruction.
 
 ```mermaid
-flowchart LR
-    subgraph Input["📷 Input Image"]
-        direction TB
-        Img[("64×64 or 224×224")]
+flowchart TD
+    Input["Input Image (x)"]
+    
+    subgraph ContextPath["Context Path - Visible Patches"]
+        PatchEmbed["Patch Embed + Pos Embed"]
+        Mask["Random Mask (75% masked)"]
+        ContextEnc["Context Encoder<br/>(visible patches only)"]
+        Predictor["Predictor<br/>(full sequence)"]
     end
-
-    subgraph Context["🔵 Context Path (Visible Patches)"]
-        direction TB
-        C1[Patch Embed<br/>+ Position]
-        C2[🎲 Mask 75%]
-        C3[Context Encoder<br/>6-12 Transformer Layers]
-        C4[Predictor<br/>3-4 Transformer Layers]
+    
+    subgraph TargetPath["Target Path - All Patches"]
+        TargetEmbed["Target Patch Embed + Pos"]
+        TargetEnc["Target Encoder<br/>(frozen, EMA updated)"]
+        TargetFeats["Target Features<br/>(masked positions)"]
     end
 
     subgraph Target["🟠 Target Path (All Patches)"]
@@ -99,21 +101,6 @@ nano-jepa/
 | Mask Ratio | 75% | 75% |
 | Optimizer | AdamW | AdamW |
 | Precision | FP16 mixed | FP16 mixed |
-
----
-
-## Repository Structure
-
-```text
-nano-jepa/
-├── config.py          # Dataclass-based configuration and CLI argument parser
-├── model.py           # NanoJEPA model, Transformer blocks, EMA target, JEPA loss
-├── data.py            # ImageFolder dataset, synthetic benchmarking dataset, DataLoaders
-├── train.py           # Training loop, DDP, MFU logging, checkpointing, t-SNE export
-├── requirements.txt   # Python dependencies
-├── LICENSE            # MIT License
-└── README.md
-```
 
 ---
 
