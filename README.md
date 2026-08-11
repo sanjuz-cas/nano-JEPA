@@ -19,18 +19,18 @@ Nano JEPA learns visual representations by predicting masked patch embeddings in
 
 ```mermaid
 flowchart TD
-    Input["📷 Input Image (x)"]
+    Input["Input Image (x)"]
     
     subgraph ContextPath["Context Path - Visible Patches"]
         PatchEmbed["Patch Embed + Pos Embed"]
-        Mask["🎲 Random Mask (75% masked)"]
-        ContextEnc["🔵 Context Encoder<br/>(visible patches only)"]
-        Predictor["🟢 Predictor<br/>(full sequence)"]
+        Mask["Random Mask (75% masked)"]
+        ContextEnc["Context Encoder<br/>(visible patches only)"]
+        Predictor["Predictor<br/>(full sequence)"]
     end
     
     subgraph TargetPath["Target Path - All Patches"]
         TargetEmbed["Target Patch Embed + Pos"]
-        TargetEnc["🟠 Target Encoder<br/>(frozen, EMA updated)"]
+        TargetEnc["Target Encoder<br/>(frozen, EMA updated)"]
         TargetFeats["Target Features<br/>(masked positions)"]
     end
     
@@ -97,21 +97,6 @@ nano-jepa/
 | Mask Ratio | 75% | 75% |
 | Optimizer | AdamW | AdamW |
 | Precision | FP16 mixed | FP16 mixed |
-
----
-
-## Repository Structure
-
-```text
-nano-jepa/
-├── config.py          # Dataclass-based configuration and CLI argument parser
-├── model.py           # NanoJEPA model, Transformer blocks, EMA target, JEPA loss
-├── data.py            # ImageFolder dataset, synthetic benchmarking dataset, DataLoaders
-├── train.py           # Training loop, DDP, MFU logging, checkpointing, t-SNE export
-├── requirements.txt   # Python dependencies
-├── LICENSE            # MIT License
-└── README.md
-```
 
 ---
 
