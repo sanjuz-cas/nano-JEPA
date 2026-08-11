@@ -18,39 +18,41 @@ Trained and evaluated on the [Blood Cell Images](https://www.kaggle.com/datasets
 Nano JEPA learns visual representations by predicting masked patch embeddings in latent space — without pixel-level reconstruction.
 
 ```mermaid
-flowchart TD
-    Input["📷 Input Image (x)"]
-    
-    subgraph ContextPath["Context Path - Visible Patches"]
-        PatchEmbed["Patch Embed + Pos Embed"]
-        Mask["🎲 Random Mask (75% masked)"]
-        ContextEnc["🔵 Context Encoder<br/>(visible patches only)"]
-        Predictor["🟢 Predictor<br/>(full sequence)"]
+flowchart LR
+    subgraph Input["📷 Input Image"]
+        direction TB
+        Img[("64×64 or 224×224")]
     end
-    
-    subgraph TargetPath["Target Path - All Patches"]
-        TargetEmbed["Target Patch Embed + Pos"]
-        TargetEnc["🟠 Target Encoder<br/>(frozen, EMA updated)"]
-        TargetFeats["Target Features<br/>(masked positions)"]
+
+    subgraph Context["🔵 Context Path (Visible Patches)"]
+        direction TB
+        C1[Patch Embed<br/>+ Position]
+        C2[🎲 Mask 75%]
+        C3[Context Encoder<br/>6-12 Transformer Layers]
+        C4[Predictor<br/>3-4 Transformer Layers]
     end
+
+    subgraph Target["🟠 Target Path (All Patches)"]
+        direction TB
+        T1[Patch Embed<br/>+ Position]
+        T2[Target Encoder<br/>6-12 Transformer Layers<br/>🔄 EMA Updated]
+        T3[Target Features<br/>Masked Positions Only]
+    end
+
+    Input --> C1
+    Input --> T1
     
-    Input --> PatchEmbed
-    PatchEmbed --> Mask
-    Mask --> ContextEnc
-    ContextEnc --> Predictor
+    C1 --> C2 --> C3 --> C4
+    T1 --> T2 --> T3
     
-    Input --> TargetEmbed
-    TargetEmbed --> TargetEnc
-    TargetEnc --> TargetFeats
+    C4 -.->|JEPA Loss| T3
     
-    Predictor -- "JEPA Loss" --> TargetFeats
-    
-    style ContextPath fill:#e3f2fd,stroke:#1976d2
-    style TargetPath fill:#fff3e0,stroke:#f57c00
-    style ContextEnc fill:#bbdefb,stroke:#1976d2
-    style Predictor fill:#c8e6c9,stroke:#388e3c
-    style TargetEnc fill:#ffe0b2,stroke:#f57c00
-    style TargetFeats fill:#ffe0b2,stroke:#f57c00
+    style Context fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    style Target fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    style C3 fill:#bbdefb,stroke:#1976d2
+    style C4 fill:#c8e6c9,stroke:#388e3c
+    style T2 fill:#ffe0b2,stroke:#f57c00
+    style T3 fill:#ffe0b2,stroke:#f57c00
 ```
 
 **Key idea**: The context encoder sees only the visible (unmasked) patches. The predictor reconstructs the *latent representations* of masked patches, supervised by the EMA target encoder's output. This forces the model to learn semantically meaningful features without relying on pixel-level details.
