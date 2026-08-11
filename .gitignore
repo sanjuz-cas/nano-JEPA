@@ -1,67 +1,65 @@
+```
+# Jupyter notebooks
+.ipynb_checkpoints/
+*.ipynb
+
 # Python
 __pycache__/
-*.py[cod]
-*$py.class
-*.so
-
-# Virtual environments
-.venv/
-venv/
+*.pyc
+*.pyo
+*.pyd
+.Python
 env/
-.env/
+venv/
+.venv/
+.ENV
+.ENV.local
+.env
+.env.local
+.env.*
+.venv.bak/
+pip-log.txt
+pip-delete-this-directory.txt
 
-# Packaging
-build/
-dist/
-*.egg-info/
-.eggs/
-
-# Testing / linting
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
+# Testing
 .coverage
+coverage/
 htmlcov/
+.pytest_cache/
+.tox/
+.coverage.*
 
-# Jupyter
-.ipynb_checkpoints/
-*.ipynb_output/
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
 
-# Data
-data/
-dataset/
-*.tar
-*.tar.gz
-*.zip
-*.tgz
-
-# Kaggle notebook (scratch file, not part of the project)
-new-nano-jepa.ipynb
-
-# Outputs
-outputs/
-checkpoints/
-logs/
-wandb/
-lightning_logs/
-
-# Model weights
-*.pth
-*.pt
-*.ckpt
-*.safetensors
-
-# Torch / CUDA caches
-.torch/
-.cache/
-.nv/
-
-# System files
-.DS_Store
-Thumbs.db
-
-# Editors
+# IDEs
 .vscode/
 .idea/
 *.swp
 *.swo
+*.tmp
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+```
