@@ -33,24 +33,28 @@ flowchart TD
         TargetEnc["Target Encoder<br/>(frozen, EMA updated)"]
         TargetFeats["Target Features<br/>(masked positions)"]
     end
+
+    subgraph Target["🟠 Target Path (All Patches)"]
+        direction TB
+        T1[Patch Embed<br/>+ Position]
+        T2[Target Encoder<br/>6-12 Transformer Layers<br/>🔄 EMA Updated]
+        T3[Target Features<br/>Masked Positions Only]
+    end
+
+    Input --> C1
+    Input --> T1
     
-    Input --> PatchEmbed
-    PatchEmbed --> Mask
-    Mask --> ContextEnc
-    ContextEnc --> Predictor
+    C1 --> C2 --> C3 --> C4
+    T1 --> T2 --> T3
     
-    Input --> TargetEmbed
-    TargetEmbed --> TargetEnc
-    TargetEnc --> TargetFeats
+    C4 -.->|JEPA Loss| T3
     
-    Predictor -- "JEPA Loss" --> TargetFeats
-    
-    style ContextPath fill:#e3f2fd,stroke:#1976d2
-    style TargetPath fill:#fff3e0,stroke:#f57c00
-    style ContextEnc fill:#bbdefb,stroke:#1976d2
-    style Predictor fill:#c8e6c9,stroke:#388e3c
-    style TargetEnc fill:#ffe0b2,stroke:#f57c00
-    style TargetFeats fill:#ffe0b2,stroke:#f57c00
+    style Context fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    style Target fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    style C3 fill:#bbdefb,stroke:#1976d2
+    style C4 fill:#c8e6c9,stroke:#388e3c
+    style T2 fill:#ffe0b2,stroke:#f57c00
+    style T3 fill:#ffe0b2,stroke:#f57c00
 ```
 
 **Key idea**: The context encoder sees only the visible (unmasked) patches. The predictor reconstructs the *latent representations* of masked patches, supervised by the EMA target encoder's output. This forces the model to learn semantically meaningful features without relying on pixel-level details.
