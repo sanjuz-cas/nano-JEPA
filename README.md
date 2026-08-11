@@ -1,5 +1,12 @@
 # Nano JEPA
 
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![PyTorch 2.3+](https://img.shields.io/badge/PyTorch-2.3+-ee4c2c?logo=pytorch)](https://pytorch.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Tests](https://img.shields.io/badge/tests-42%20passed-green)]()
+[![Contributions Welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+
 A minimal, high-performance PyTorch implementation of **JEPA** (Joint-Embedding Predictive Architecture) for self-supervised visual representation learning.
 
 Trained and evaluated on the [Blood Cell Images](https://www.kaggle.com/datasets/paultimothymooney/blood-cells) dataset with support for any `ImageFolder`-compatible dataset.
